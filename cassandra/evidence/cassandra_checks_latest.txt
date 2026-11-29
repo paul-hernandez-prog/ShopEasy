@@ -1,0 +1,297 @@
+ShopEasy - Cassandra acceptance checks
+Run at     : 2026-11-29 23:11:04 UTC
+Cassandra  : 5.0.9   driver: cassandra-driver 3.30.1
+Keyspace   : shopeasy_checks (dropped and recreated from schema.cql)
+Checks     : D-1, D-2, RF-17, RF-18, RF-19, RF-20, RF-21, RF-22
+
+==============================================================================
+D-1  Deployed schema matches the design (section 4.2.2)
+==============================================================================
+Requirement: Each table uses the partition key and clustering order in the design.
+Acceptance : system_schema reports exactly the documented keys and DESC ordering.
+
+> Read the live schema from system_schema.columns
+    SELECT table_name, column_name, kind, position, clustering_order FROM system_schema.columns WHERE keyspace_name = %s
+    -- bound: ['shopeasy_checks']
+  +----------------------------------+----------------+---------------+----------+------------------+
+  | table_name                       | column_name    | kind          | position | clustering_order |
+  +----------------------------------+----------------+---------------+----------+------------------+
+  | order_status_history_by_order    | order_id       | partition_key | 0        | none             |
+  | order_status_history_by_order    | changed_at     | clustering    | 0        | desc             |
+  | order_status_history_by_order    | change_id      | clustering    | 1        | desc             |
+  | product_price_history_by_product | product_id     | partition_key | 0        | none             |
+  | product_price_history_by_product | change_month   | partition_key | 1        | none             |
+  | product_price_history_by_product | changed_at     | clustering    | 0        | desc             |
+  | product_price_history_by_product | change_id      | clustering    | 1        | desc             |
+  | user_activity_by_month           | user_id        | partition_key | 0        | none             |
+  | user_activity_by_month           | activity_month | partition_key | 1        | none             |
+  | user_activity_by_month           | event_time     | clustering    | 0        | desc             |
+  | user_activity_by_month           | event_id       | clustering    | 1        | desc             |
+  +----------------------------------+----------------+---------------+----------+------------------+
+  [ok]   user_activity_by_month: partition key (user_id, activity_month)
+  [ok]   user_activity_by_month: clustering event_time DESC, event_id DESC
+  [ok]   order_status_history_by_order: partition key (order_id)
+  [ok]   order_status_history_by_order: clustering changed_at DESC, change_id DESC
+  [ok]   product_price_history_by_product: partition key (product_id, change_month)
+  [ok]   product_price_history_by_product: clustering changed_at DESC, change_id DESC
+
+  Result: PASS  (6/6 assertions)
+
+==============================================================================
+D-2  Every read is a single-partition query, no ALLOW FILTERING
+==============================================================================
+Requirement: Cassandra tables are designed query-first (section 4.2).
+Acceptance : Each SELECT binds the full partition key with '='; no ALLOW FILTERING anywhere.
+  [ok]   none of the 6 statements in activity.py uses ALLOW FILTERING
+
+> Read path on user_activity_by_month
+    SELECT event_time, event_id, event_type, product_id, search_query, session_id
+    FROM   user_activity_by_month
+    WHERE  user_id = ? AND activity_month = ?
+      AND  event_time >= ? AND event_time < ?
+  [ok]   binds full partition key (user_id, activity_month) with '='
+
+> Read path on order_status_history_by_order
+    SELECT changed_at, change_id, old_status, new_status, changed_by
+    FROM   order_status_history_by_order
+    WHERE  order_id = ?
+  [ok]   binds full partition key (order_id) with '='
+
+> Read path on product_price_history_by_product
+    SELECT changed_at, change_id, old_price, new_price, currency, changed_by
+    FROM   product_price_history_by_product
+    WHERE  product_id = ? AND change_month = ?
+  [ok]   binds full partition key (product_id, change_month) with '='
+
+  Result: PASS  (4/4 assertions)
+
+==============================================================================
+RF-17  Record a product-view event
+==============================================================================
+Requirement: The system shall record a product-view event when an authenticated customer opens a product.
+Acceptance : The correct user, product, and timestamp can be retrieved from the activity store.
+
+> Authenticated customer user-1 opens product-101 (hooks.view_and_record)
+    INSERT INTO user_activity_by_month
+      (user_id, activity_month, event_time, event_id, event_type,
+       product_id, search_query, session_id)
+    VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+  [ok]   MongoDB returned the product
+
+> Anonymous visitor opens the same product (user = None)
+
+> Read back user-1's events for the current month (Q2)
+    SELECT event_time, event_id, event_type, product_id, search_query, session_id
+    FROM   user_activity_by_month
+    WHERE  user_id = ? AND activity_month = ?
+      AND  event_time >= ? AND event_time < ?
+    -- bound: ['user-1', '2026-11', '2026-11-29T23:11:03.684+00:00', '2026-11-29T23:11:05.714+00:00']
+  +---------------------+--------------+-------------+------------+
+  | event_time          | event_type   | product_id  | session_id |
+  +---------------------+--------------+-------------+------------+
+  | 2026-11-29 23:11:04 | PRODUCT_VIEW | product-101 | s-rf17     |
+  +---------------------+--------------+-------------+------------+
+  [ok]   exactly one PRODUCT_VIEW stored (anonymous view not recorded)
+  [ok]   product_id = product-101
+  [ok]   timestamp 2026-11-29T23:11:04.684+00:00 is the time of the view
+
+  Result: PASS  (4/4 assertions)
+
+==============================================================================
+RF-18  Record product-search events
+==============================================================================
+Requirement: The system shall record product-search events performed by authenticated customers.
+Acceptance : A search event stores the query text and timestamp and is retrievable for that user.
+
+> user-1 searches '  laptop  ' (hooks.search_and_record)
+  MongoDB search returned 1 product(s)
+
+> Read back user-1's events (Q2)
+    SELECT event_time, event_id, event_type, product_id, search_query, session_id
+    FROM   user_activity_by_month
+    WHERE  user_id = ? AND activity_month = ?
+      AND  event_time >= ? AND event_time < ?
+    -- bound: ['user-1', '2026-11', '2026-11-29T23:11:03.729+00:00', '2026-11-29T23:11:05.742+00:00']
+  +---------------------+------------+--------------+------------+
+  | event_time          | event_type | search_query | session_id |
+  +---------------------+------------+--------------+------------+
+  | 2026-11-29 23:11:04 | SEARCH     | laptop       | s-rf18     |
+  +---------------------+------------+--------------+------------+
+  [ok]   one SEARCH event stored for user-1
+  [ok]   query text stored (trimmed): 'laptop'
+  [ok]   timestamp stored
+  [ok]   product_id left unset on a SEARCH row
+
+> Same window read as user-2: the search must not appear
+  [ok]   user-2 does not see user-1's search
+
+  Result: PASS  (5/5 assertions)
+
+==============================================================================
+RF-19  Record each successful login
+==============================================================================
+Requirement: The system shall record each successful login event.
+Acceptance : After a successful login, a timestamped login event exists; failed attempts do not count.
+
+> Two failed attempts: wrong password, unknown email (hooks.login_and_record)
+  [ok]   MongoDB rejected both attempts
+
+> One successful login for seller@example.com
+  [ok]   MongoDB accepted the login (normalized email)
+
+> Read back user-2's LOGIN events (Q2)
+    SELECT event_time, event_id, event_type, product_id, search_query, session_id
+    FROM   user_activity_by_month
+    WHERE  user_id = ? AND activity_month = ?
+      AND  event_time >= ? AND event_time < ?
+    -- bound: ['user-2', '2026-11', '2026-11-29T23:11:03.773+00:00', '2026-11-29T23:11:05.788+00:00']
+  +---------------------+------------+------------+
+  | event_time          | event_type | session_id |
+  +---------------------+------------+------------+
+  | 2026-11-29 23:11:04 | LOGIN      | s-rf19     |
+  +---------------------+------------+------------+
+  [ok]   exactly one LOGIN event: failed attempts were not recorded
+  [ok]   LOGIN event is timestamped
+
+  Result: PASS  (4/4 assertions)
+
+==============================================================================
+RF-20  Record every accepted order-status change
+==============================================================================
+Requirement: The system shall record every accepted order-status change.
+Acceptance : A completed status update produces an event with order ID, old/new status, and timestamp.
+
+> Status updates through hooks.change_status_and_record
+    INSERT INTO order_status_history_by_order
+      (order_id, changed_at, change_id, old_status, new_status, changed_by)
+    VALUES (?, ?, ?, ?, ?, ?)
+  [ok]   buyer tries paid -> processing (unauthorized): rejected
+  [ok]   another seller tries paid -> processing (not their order): rejected
+  [ok]   owner tries paid -> delivered (invalid transition): rejected
+  [ok]   owner sets paid -> processing: accepted
+  [ok]   owner sets processing -> shipped: accepted
+
+> Status timeline for order-check-1 (Q3, single partition)
+    SELECT changed_at, change_id, old_status, new_status, changed_by
+    FROM   order_status_history_by_order
+    WHERE  order_id = ?
+    -- bound: ['order-check-1']
+  +---------------------+------------+------------+------------+
+  | changed_at          | old_status | new_status | changed_by |
+  +---------------------+------------+------------+------------+
+  | 2026-11-29 23:11:04 | processing | shipped    | seller-1   |
+  | 2026-11-29 23:11:04 | paid       | processing | seller-1   |
+  +---------------------+------------+------------+------------+
+  [ok]   two events: only the accepted transitions were recorded
+  [ok]   old/new status correct, newest first
+  [ok]   every event has a timestamp
+  [ok]   changed_by = owning seller
+  [ok]   MongoDB current status = shipped (Cassandra keeps the history)
+
+  Result: PASS  (10/10 assertions)
+
+==============================================================================
+RF-21  Record every accepted product-price change
+==============================================================================
+Requirement: The system shall record every accepted product-price change.
+Acceptance : A completed price update produces an event with product ID, old/new price, and timestamp.
+
+> Price updates through hooks.change_price_and_record
+    INSERT INTO product_price_history_by_product
+      (product_id, change_month, changed_at, change_id,
+       old_price, new_price, currency, changed_by)
+    VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+  [ok]   another seller sets price to 1 (not their product): rejected
+  [ok]   owner sets a negative price (invalid): rejected
+  [ok]   owner sets 15000 -> 16000: accepted
+  [ok]   owner sets 16000 -> 18500.50: accepted
+
+> Price history for product-101 in 2026-11 (Q4, single partition)
+    SELECT changed_at, change_id, old_price, new_price, currency, changed_by
+    FROM   product_price_history_by_product
+    WHERE  product_id = ? AND change_month = ?
+    -- bound: ['product-101', '2026-11']
+  +---------------------+-----------+-----------+----------+------------+
+  | changed_at          | old_price | new_price | currency | changed_by |
+  +---------------------+-----------+-----------+----------+------------+
+  | 2026-11-29 23:11:04 | 16000     | 18500.5   | MXN      | seller-1   |
+  | 2026-11-29 23:11:04 | 15000     | 16000     | MXN      | seller-1   |
+  +---------------------+-----------+-----------+----------+------------+
+  [ok]   two events: rejected updates were not recorded
+  [ok]   old/new prices exact as decimal, newest first
+  [ok]   prices come back as Decimal (no floating-point rounding)
+
+> A change made in another month lands in that month's partition
+    SELECT changed_at, change_id, old_price, new_price, currency, changed_by
+    FROM   product_price_history_by_product
+    WHERE  product_id = ? AND change_month = ?
+    -- bound: ['product-101', '2026-10']
+  +---------------------+-----------+-----------+------------+
+  | changed_at          | old_price | new_price | changed_by |
+  +---------------------+-----------+-----------+------------+
+  | 2026-10-15 10:00:00 | 14000     | 15000     | seller-1   |
+  +---------------------+-----------+-----------+------------+
+  [ok]   2026-10 bucket holds 1 row; current bucket still holds 2
+
+  Result: PASS  (8/8 assertions)
+
+==============================================================================
+RF-22  Retrieve own activity for a date range
+==============================================================================
+Requirement: The system shall allow authenticated users to retrieve their activity events for a selected date range.
+Acceptance : A date-range query returns only that user's events within the interval, ordered most recent first.
+
+> Seed a controlled set of events around the range
+  +-----------------+---------------------+--------------+-------------------------+
+  | user_id         | event_time          | event_type   | case                    |
+  +-----------------+---------------------+--------------+-------------------------+
+  | user-rf22       | 2026-10-19 23:59:59 | LOGIN        | before range            |
+  | user-rf22       | 2026-10-20 00:00:00 | LOGIN        | range start (inclusive) |
+  | user-rf22       | 2026-10-25 18:30:00 | SEARCH       | inside, October         |
+  | user-rf22       | 2026-11-02 09:15:00 | PRODUCT_VIEW | inside, November        |
+  | user-rf22       | 2026-11-09 23:59:59 | PRODUCT_VIEW | last second inside      |
+  | user-rf22       | 2026-11-10 00:00:00 | LOGIN        | range end (exclusive)   |
+  | user-rf22-other | 2026-11-01 12:00:00 | SEARCH       | other user, inside      |
+  +-----------------+---------------------+--------------+-------------------------+
+
+> user-rf22 asks for [2026-10-20, 2026-11-10): one query per month bucket ['2026-11', '2026-10']
+    SELECT event_time, event_id, event_type, product_id, search_query, session_id
+    FROM   user_activity_by_month
+    WHERE  user_id = ? AND activity_month = ?
+      AND  event_time >= ? AND event_time < ?
+  +---------------------+--------------+-------------+---------------+
+  | event_time          | event_type   | product_id  | search_query  |
+  +---------------------+--------------+-------------+---------------+
+  | 2026-11-09 23:59:59 | PRODUCT_VIEW | product-101 | -             |
+  | 2026-11-02 09:15:00 | PRODUCT_VIEW | product-104 | -             |
+  | 2026-10-25 18:30:00 | SEARCH       | -           | running shoes |
+  | 2026-10-20 00:00:00 | LOGIN        | -           | -             |
+  +---------------------+--------------+-------------+---------------+
+  [ok]   range spans 2 buckets, read newest month first
+  [ok]   exactly the 4 in-range events (start inclusive, end exclusive)
+  [ok]   ordered most recent first across months
+  [ok]   no events of another user
+
+> Server-side query trace (proves how Cassandra executed each read)
+  bucket 2026-11: 1.77 ms | Read 2 live rows and 0 tombstone cells
+  [ok]   bucket 2026-11: 'Executing single-partition query'
+  [ok]   bucket 2026-11: no tombstones read
+  bucket 2026-10: 1.45 ms | Read 2 live rows and 0 tombstone cells
+  [ok]   bucket 2026-10: 'Executing single-partition query'
+  [ok]   bucket 2026-10: no tombstones read
+
+  Result: PASS  (8/8 assertions)
+
+==============================================================================
+SUMMARY
+==============================================================================
+  D-1    PASS   6/6   Deployed schema matches the design (section 4.2.2)
+  D-2    PASS   4/4   Every read is a single-partition query, no ALLOW FILTERING
+  RF-17  PASS   4/4   Record a product-view event
+  RF-18  PASS   5/5   Record product-search events
+  RF-19  PASS   4/4   Record each successful login
+  RF-20  PASS  10/10  Record every accepted order-status change
+  RF-21  PASS   8/8   Record every accepted product-price change
+  RF-22  PASS   8/8   Retrieve own activity for a date range
+
+  8/8 checks passed

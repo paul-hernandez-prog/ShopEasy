@@ -1,0 +1,4 @@
+cassandra-driver==3.30.1
+# Python 3.12+ removed asyncore; the driver needs this backport on Windows (no libev).
+pyasyncore==1.0.5; python_version >= "3.12"
+python-dotenv==1.2.4

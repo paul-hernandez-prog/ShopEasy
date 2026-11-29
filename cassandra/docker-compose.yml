@@ -1,0 +1,24 @@
+# Single-node Cassandra for the ShopEasy prototype (replication_factor 1).
+# Start:  docker compose up -d      Stop: docker compose down
+# Shell:  docker exec -it shopeasy-cassandra cqlsh
+services:
+  cassandra:
+    image: cassandra:5.0
+    container_name: shopeasy-cassandra
+    ports:
+      - "9042:9042"
+    environment:
+      CASSANDRA_CLUSTER_NAME: shopeasy
+      # Keep memory small so it runs comfortably on a laptop during the demo.
+      MAX_HEAP_SIZE: 512M
+      HEAP_NEWSIZE: 128M
+    volumes:
+      - cassandra_data:/var/lib/cassandra
+    healthcheck:
+      test: ["CMD-SHELL", "cqlsh -e 'DESCRIBE KEYSPACES' || exit 1"]
+      interval: 10s
+      timeout: 10s
+      retries: 30
+
+volumes:
+  cassandra_data:
