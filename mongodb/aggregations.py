@@ -1,5 +1,6 @@
 from connection import db
-
+from users import login
+from pprint import pprint
 
 def sales_summary():
 
@@ -92,15 +93,14 @@ def order_history(user):
     return list(db.orders.aggregate(pipeline))
 
 if __name__ == "__main__":
-    from users import login
+    buyer = login("john@example.com", "123456")
 
-    buyer = login("buyer@example.com", "Demo1234")
+    print("\n--- ORDER HISTORY ---")
+    pprint(order_history(buyer))
 
-    print("\nPipeline 1: Order history")
-    print(order_history(buyer))
+    print("\n--- SALES SUMMARY ---")
+    pprint(sales_summary())
 
-    print("\nPipeline 2: Sales summary")
-    print(sales_summary())
-
-    print("\nPipeline 3: Top products by category")
-    print(top_products_by_category())
+    print("\n--- TOP PRODUCTS ---")
+    pprint(top_products_by_category())
+    

@@ -13,6 +13,7 @@ for name in collections:
         print(f"Collection created: {name}")
         
 db.users.create_index("normalized_email", unique=True)
+
 db.products.create_index([
     ("is_active", 1),
     ("category", 1),

@@ -48,24 +48,37 @@ def login(email, password):
     print("Login successful")
     return user
 
-def get_profile(user_id):
+def get_profile(user, target_user_id=None):
+
+    if not user or user.get("status") != "active":
+        return None
+
+    if target_user_id is not None and target_user_id != user["_id"]:
+        print("Access denied")
+        return None
+
     return db.users.find_one(
-        {"_id": user_id},
+        {"_id": user["_id"], "status": "active"},
         {"password_hash": 0}
     )
 
-def update_profile(user_id, full_name):
+
+def update_profile(user, full_name, target_user_id=None):
+
+    if not user or user.get("status") != "active":
+        return False
+
+    if target_user_id is not None and target_user_id != user["_id"]:
+        print("Access denied")
+        return False
+
     result = db.users.update_one(
-        {"_id": user_id},
+        {"_id": user["_id"], "status": "active"},
         {"$set": {"full_name": full_name}}
     )
 
     return result.matched_count == 1
 
 if __name__ == "__main__":
-    user = login("buyer@example.com", "Demo1234")
-
-    if user:
-        print(get_profile(user["_id"]))
-        update_profile(user["_id"], "Updated Buyer")
-        print(get_profile(user["_id"]))
+    register_user("John", "john@example.com", "123456")
+    register_user("John", "john@example.com", "123456")

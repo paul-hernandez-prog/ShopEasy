@@ -3,7 +3,9 @@ from uuid import uuid4
 from users import login
 
 def list_products(page=1, page_size=10, category=None):
-    filters = {"is_active": True, "stock": {"$gt": 0}}
+    
+    filters = {"is_active": True, "stock": 
+        {"$gt": 0}}
 
     if category:
         filters["category"] = category
@@ -91,18 +93,11 @@ def update_price(user, product_id, new_price):
     return True
 
 if __name__ == "__main__":
-    seller = login("seller@example.com", "Demo1234")
-    buyer = login("buyer@example.com", "Demo1234")
+    products = list_products(
+        page=2,
+        page_size=2,
+        category="Electronics"
+    )
 
-    if seller and buyer:
-        print("Test 1: Create product")
-        create_product(seller, "USB Cable", "Electronics", 150, 30)
-
-        print("Test 2: Authorized price update")
-        update_price(seller, "product-101", 16000)
-
-        print("Test 3: Unauthorized price update")
-        update_price(buyer, "product-101", 1)
-
-        print("Test 4: Current product")
-        print(get_product("product-101"))
+    for product in products:
+        print(product["name"], product["price"])

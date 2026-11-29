@@ -1,6 +1,6 @@
 from connection import db
 from datetime import datetime, timezone
-
+from users import login
 
 def add_to_cart(user, product_id, quantity):
 
@@ -151,26 +151,15 @@ def remove_from_cart(user, product_id):
     return True
 
 if __name__ == "__main__":
-    from users import login
+    buyer = login("john@example.com", "123456")
 
-    buyer = login("buyer@example.com", "Demo1234")
+    add_to_cart(buyer, "product-102", 2)
+    add_to_cart(buyer, "product-103", 1)
 
-    if buyer:
-        # Reset the cart for testing
-        db.carts.delete_one({"user_id": buyer["_id"]})
+    cart = get_cart(buyer)
 
-        print("\nTest 1: Add products")
-        add_to_cart(buyer, "product-101", 1)
-        add_to_cart(buyer, "product-102", 2)
-        print(get_cart(buyer))
+    for item in cart["items"]:
+        print(item)
 
-        print("\nTest 2: Update quantity")
-        update_quantity(buyer, "product-102", 5)
-        print(get_cart(buyer))
-
-        print("\nTest 3: Invalid quantity")
-        update_quantity(buyer, "product-102", 100)
-
-        print("\nTest 4: Remove product")
-        remove_from_cart(buyer, "product-102")
-        print(get_cart(buyer))
+    print("Total:", cart["total"])
+        

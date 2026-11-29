@@ -2,7 +2,30 @@ from connection import db, client
 from datetime import datetime, timezone
 from uuid import uuid4
 from pymongo.errors import PyMongoError
+from users import login
+from products import get_product
+from products import update_price
+from carts import get_cart
+from pprint import pprint
+import subprocess
+import sys
+import os
+from pathlib import Path
 
+def sync_dgraph():
+    if db.name != "shopeasy":
+        return
+
+    script = Path(__file__).resolve().parent.parent / "dgraph" / "seed.py"
+
+    try:
+        subprocess.run(
+            [sys.executable, str(script)],
+            env={**os.environ, "DGRAPH_MONGO_DB": db.name},
+            check=True
+        )
+    except (OSError, subprocess.CalledProcessError):
+        print("Dgraph synchronization failed")
 
 def checkout(user, shipping_address):
 
@@ -96,6 +119,7 @@ def checkout(user, shipping_address):
                 )
 
         print("Checkout completed successfully")
+        sync_dgraph()
         return True
 
     except (ValueError, PyMongoError) as error:
@@ -166,22 +190,15 @@ def update_order_status(user, order_id, new_status):
     return True    
 
 if __name__ == "__main__":
-    from users import login
-
-    buyer = login("buyer@example.com", "Demo1234")
+    buyer = login("john@example.com", "123456")
     seller = login("seller@example.com", "Demo1234")
-
-    orders = get_orders(buyer)
-    order_id = orders[0]["_id"]
-
-    print("\nTest 1: Unauthorized user")
-    update_order_status(buyer, order_id, "processing")
-
-    print("\nTest 2: Invalid transition")
-    update_order_status(seller, order_id, "delivered")
-
-    print("\nTest 3: Valid transition")
-    update_order_status(seller, order_id, "processing")
-
-    print("\nCurrent status:")
-    print(get_order_details(buyer, order_id)["status"])
+    order = db.orders.find_one(
+        {"user_id": buyer["_id"]},
+        sort=[("created_at", -1)]
+    )
+    update_price(seller, "product-102", 700)
+    order = db.orders.find_one({"_id": order["_id"]})
+    print("Current price:", get_product("product-102")["price"])
+    print("Historical price:", order["items"][0]["unit_price"])
+    print("Order total:", order["total_amount"])
+    
