@@ -19,7 +19,7 @@ db.products.create_index([
     ("category", 1),
     ("price", 1)
 ])
-db.seller_profile.create_index("user_id", unique=True)
+db.seller_profiles.create_index("user_id", unique=True)
 db.products.create_index([
     ("is_active", 1),
     ("_id", 1)
@@ -28,7 +28,7 @@ db.products.create_index("seller_id")
 db.carts.create_index("user_id", unique=True)
 db.orders.create_index([
     ("user_id", 1),
-    ("create_at", 1)
+    ("created_at", 1)
 ])
 db.orders.create_index([
     ("seller_id", 1),
