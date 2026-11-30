@@ -1,0 +1,652 @@
+{
+  "users": [
+    {
+      "_id": "user-3",
+      "full_name": "SportZone Owner",
+      "normalized_email": "sportzone@example.com",
+      "role": "seller"
+    },
+    {
+      "_id": "user-4",
+      "full_name": "HomeNest Owner",
+      "normalized_email": "homenest@example.com",
+      "role": "seller"
+    }
+  ],
+  "seller_profiles": [
+    {
+      "_id": "seller-2",
+      "user_id": "user-3",
+      "store_name": "SportZone",
+      "description": "Sports and outdoor store",
+      "status": "active"
+    },
+    {
+      "_id": "seller-3",
+      "user_id": "user-4",
+      "store_name": "HomeNest",
+      "description": "Home and kitchen store",
+      "status": "active"
+    }
+  ],
+  "products": [
+    {
+      "_id": "product-105",
+      "seller_id": "seller-1",
+      "name": "Noise-Cancelling Bluetooth Headphones",
+      "category": "Electronics",
+      "price": 2400,
+      "stock": 15,
+      "description": "Over-ear wireless headphones with active noise cancellation and 30 hours of battery, ideal for commuting and focus.",
+      "tags": [
+        "headphones",
+        "audio",
+        "bluetooth"
+      ],
+      "attributes": {
+        "battery_hours": 30,
+        "wireless": true
+      },
+      "is_active": true
+    },
+    {
+      "_id": "product-106",
+      "seller_id": "seller-1",
+      "name": "USB-C Hub 7-in-1",
+      "category": "Electronics",
+      "price": 650,
+      "stock": 40,
+      "description": "Compact hub that adds HDMI, USB-A ports and an SD card reader to a thin laptop.",
+      "tags": [
+        "hub",
+        "usb-c",
+        "adapter"
+      ],
+      "attributes": {
+        "ports": 7
+      },
+      "is_active": true
+    },
+    {
+      "_id": "product-107",
+      "seller_id": "seller-1",
+      "name": "Full HD Webcam",
+      "category": "Electronics",
+      "price": 900,
+      "stock": 25,
+      "description": "1080p webcam with built-in microphone for video calls and online classes.",
+      "tags": [
+        "webcam",
+        "video calls"
+      ],
+      "attributes": {
+        "resolution": "1080p"
+      },
+      "is_active": true
+    },
+    {
+      "_id": "product-108",
+      "seller_id": "seller-1",
+      "name": "Power Bank 20000 mAh",
+      "category": "Electronics",
+      "price": 700,
+      "stock": 30,
+      "description": "High-capacity portable charger that can recharge a phone four times, with fast charging.",
+      "tags": [
+        "charger",
+        "battery",
+        "portable"
+      ],
+      "attributes": {
+        "capacity_mah": 20000
+      },
+      "is_active": true
+    },
+    {
+      "_id": "product-109",
+      "seller_id": "seller-1",
+      "name": "Smartphone 6.5-inch 128GB",
+      "category": "Electronics",
+      "price": 6500,
+      "stock": 12,
+      "description": "Android smartphone with a large OLED display, triple camera and all-day battery.",
+      "tags": [
+        "phone",
+        "android",
+        "camera"
+      ],
+      "attributes": {
+        "storage_gb": 128,
+        "screen_inches": 6.5
+      },
+      "is_active": true
+    },
+    {
+      "_id": "product-110",
+      "seller_id": "seller-1",
+      "name": "Tablet 10-inch",
+      "category": "Electronics",
+      "price": 5200,
+      "stock": 9,
+      "description": "Lightweight tablet for reading, streaming and note taking, with stylus support.",
+      "tags": [
+        "tablet",
+        "reading",
+        "stylus"
+      ],
+      "attributes": {
+        "storage_gb": 64,
+        "screen_inches": 10
+      },
+      "is_active": true
+    },
+    {
+      "_id": "product-111",
+      "seller_id": "seller-1",
+      "name": "Gaming Laptop 15.6-inch",
+      "category": "Electronics",
+      "price": 28000,
+      "stock": 4,
+      "description": "Powerful laptop with a dedicated graphics card and 144 Hz screen for modern games and video editing.",
+      "tags": [
+        "laptop",
+        "gaming",
+        "gpu"
+      ],
+      "attributes": {
+        "ram_gb": 32,
+        "storage_gb": 1000,
+        "refresh_rate": 144
+      },
+      "is_active": true
+    },
+    {
+      "_id": "product-112",
+      "seller_id": "seller-1",
+      "name": "Ultralight Laptop 13-inch",
+      "category": "Electronics",
+      "price": 17500,
+      "stock": 7,
+      "description": "Thin and light notebook that weighs under one kilogram, great for students who carry it all day.",
+      "tags": [
+        "laptop",
+        "ultralight",
+        "student"
+      ],
+      "attributes": {
+        "ram_gb": 16,
+        "storage_gb": 512,
+        "weight_kg": 0.98
+      },
+      "is_active": true
+    },
+    {
+      "_id": "product-201",
+      "seller_id": "seller-2",
+      "name": "Featherlight Road Runner",
+      "category": "Footwear",
+      "price": 1800,
+      "stock": 20,
+      "description": "Breathable mesh sneakers with a cushioned sole, built for jogging and marathon training on pavement.",
+      "tags": [
+        "shoes",
+        "running",
+        "road"
+      ],
+      "attributes": {
+        "weight_g": 240,
+        "drop_mm": 8
+      },
+      "is_active": true
+    },
+    {
+      "_id": "product-202",
+      "seller_id": "seller-2",
+      "name": "Trail Blazer GTX",
+      "category": "Footwear",
+      "price": 2300,
+      "stock": 14,
+      "description": "Grippy outsole and rock plate protect your feet on rough mountain paths and muddy routes.",
+      "tags": [
+        "shoes",
+        "trail",
+        "waterproof"
+      ],
+      "attributes": {
+        "waterproof": true
+      },
+      "is_active": true
+    },
+    {
+      "_id": "product-203",
+      "seller_id": "seller-2",
+      "name": "Cloud Walk Cushioned Sneakers",
+      "category": "Footwear",
+      "price": 1500,
+      "stock": 25,
+      "description": "Soft memory-foam insole sneakers for all-day comfort, long walks and light jogging.",
+      "tags": [
+        "sneakers",
+        "comfort",
+        "walking"
+      ],
+      "attributes": {
+        "insole": "memory foam"
+      },
+      "is_active": true
+    },
+    {
+      "_id": "product-204",
+      "seller_id": "seller-2",
+      "name": "Court High-Top Basketball Shoes",
+      "category": "Footwear",
+      "price": 2100,
+      "stock": 10,
+      "description": "High-top shoes with ankle support and strong grip for indoor basketball.",
+      "tags": [
+        "shoes",
+        "basketball",
+        "ankle support"
+      ],
+      "attributes": {
+        "cut": "high"
+      },
+      "is_active": true
+    },
+    {
+      "_id": "product-205",
+      "seller_id": "seller-2",
+      "name": "Leather Casual Sneakers",
+      "category": "Footwear",
+      "price": 1700,
+      "stock": 18,
+      "description": "Classic white leather sneakers for daily wear and casual outfits.",
+      "tags": [
+        "sneakers",
+        "leather",
+        "casual"
+      ],
+      "attributes": {
+        "material": "leather"
+      },
+      "is_active": true
+    },
+    {
+      "_id": "product-206",
+      "seller_id": "seller-2",
+      "name": "Non-Slip Yoga Mat",
+      "category": "Sports",
+      "price": 450,
+      "stock": 35,
+      "description": "Six millimeter thick mat with a grippy surface for yoga, pilates and stretching at home.",
+      "tags": [
+        "yoga",
+        "mat",
+        "fitness"
+      ],
+      "attributes": {
+        "thickness_mm": 6
+      },
+      "is_active": true
+    },
+    {
+      "_id": "product-207",
+      "seller_id": "seller-2",
+      "name": "Adjustable Dumbbell Set",
+      "category": "Sports",
+      "price": 1900,
+      "stock": 8,
+      "description": "Pair of dumbbells with changeable plates, from 2 to 20 kilograms each, for strength training at home.",
+      "tags": [
+        "weights",
+        "strength",
+        "home gym"
+      ],
+      "attributes": {
+        "max_kg_each": 20
+      },
+      "is_active": true
+    },
+    {
+      "_id": "product-208",
+      "seller_id": "seller-2",
+      "name": "Insulated Hydration Bottle 750 ml",
+      "category": "Sports",
+      "price": 350,
+      "stock": 50,
+      "description": "Stainless steel bottle that keeps water cold for 24 hours, perfect for the gym and hiking.",
+      "tags": [
+        "bottle",
+        "hydration",
+        "insulated"
+      ],
+      "attributes": {
+        "capacity_ml": 750
+      },
+      "is_active": true
+    },
+    {
+      "_id": "product-209",
+      "seller_id": "seller-2",
+      "name": "Road Cycling Helmet",
+      "category": "Sports",
+      "price": 980,
+      "stock": 16,
+      "description": "Lightweight ventilated helmet with adjustable fit for road cycling.",
+      "tags": [
+        "helmet",
+        "cycling",
+        "safety"
+      ],
+      "attributes": {
+        "size": "M/L"
+      },
+      "is_active": true
+    },
+    {
+      "_id": "product-210",
+      "seller_id": "seller-2",
+      "name": "2-Person Camping Tent",
+      "category": "Sports",
+      "price": 2200,
+      "stock": 6,
+      "description": "Waterproof dome tent that sets up in minutes, sleeps two adults and packs small.",
+      "tags": [
+        "tent",
+        "camping",
+        "outdoor"
+      ],
+      "attributes": {
+        "capacity": 2,
+        "waterproof": true
+      },
+      "is_active": true
+    },
+    {
+      "_id": "product-211",
+      "seller_id": "seller-2",
+      "name": "Compression Running Socks",
+      "category": "Clothing",
+      "price": 220,
+      "stock": 60,
+      "description": "Moisture-wicking compression socks that reduce fatigue on long runs.",
+      "tags": [
+        "socks",
+        "running",
+        "compression"
+      ],
+      "attributes": {
+        "pack": 2
+      },
+      "is_active": true
+    },
+    {
+      "_id": "product-212",
+      "seller_id": "seller-2",
+      "name": "Moisture-Wicking Sport T-Shirt",
+      "category": "Clothing",
+      "price": 320,
+      "stock": 45,
+      "description": "Quick-dry shirt that stays light and cool during workouts and runs.",
+      "tags": [
+        "shirt",
+        "sportswear",
+        "quick dry"
+      ],
+      "attributes": {
+        "material": "polyester"
+      },
+      "is_active": true
+    },
+    {
+      "_id": "product-213",
+      "seller_id": "seller-2",
+      "name": "Waterproof Hiking Jacket",
+      "category": "Clothing",
+      "price": 2600,
+      "stock": 11,
+      "description": "Breathable rain jacket with sealed seams and a packable hood for hikes and cold weather.",
+      "tags": [
+        "jacket",
+        "hiking",
+        "rain"
+      ],
+      "attributes": {
+        "waterproof": true
+      },
+      "is_active": true
+    },
+    {
+      "_id": "product-301",
+      "seller_id": "seller-3",
+      "name": "Espresso Machine 15 Bar",
+      "category": "Home & Kitchen",
+      "price": 3800,
+      "stock": 9,
+      "description": "Semi-automatic coffee maker with steam wand for espresso, cappuccino and latte at home.",
+      "tags": [
+        "coffee",
+        "espresso",
+        "kitchen"
+      ],
+      "attributes": {
+        "pressure_bar": 15
+      },
+      "is_active": true
+    },
+    {
+      "_id": "product-302",
+      "seller_id": "seller-3",
+      "name": "Non-Stick Frying Pan 28 cm",
+      "category": "Home & Kitchen",
+      "price": 520,
+      "stock": 30,
+      "description": "Durable non-stick pan that heats evenly and cleans easily, suitable for induction stoves.",
+      "tags": [
+        "pan",
+        "cookware",
+        "non-stick"
+      ],
+      "attributes": {
+        "diameter_cm": 28
+      },
+      "is_active": true
+    },
+    {
+      "_id": "product-303",
+      "seller_id": "seller-3",
+      "name": "Chef Knife 20 cm",
+      "category": "Home & Kitchen",
+      "price": 780,
+      "stock": 22,
+      "description": "Sharp stainless steel knife for slicing vegetables, meat and fish.",
+      "tags": [
+        "knife",
+        "cooking",
+        "stainless"
+      ],
+      "attributes": {
+        "blade_cm": 20
+      },
+      "is_active": true
+    },
+    {
+      "_id": "product-304",
+      "seller_id": "seller-3",
+      "name": "Air Fryer 5 Liters",
+      "category": "Home & Kitchen",
+      "price": 1900,
+      "stock": 13,
+      "description": "Cooks crispy food with little or no oil, with digital controls and preset programs.",
+      "tags": [
+        "air fryer",
+        "cooking",
+        "healthy"
+      ],
+      "attributes": {
+        "capacity_l": 5
+      },
+      "is_active": true
+    },
+    {
+      "_id": "product-305",
+      "seller_id": "seller-3",
+      "name": "Robot Vacuum Cleaner",
+      "category": "Home & Kitchen",
+      "price": 4200,
+      "stock": 7,
+      "description": "Self-navigating vacuum that cleans floors and carpets and returns to its dock to recharge.",
+      "tags": [
+        "vacuum",
+        "cleaning",
+        "smart home"
+      ],
+      "attributes": {
+        "battery_minutes": 120
+      },
+      "is_active": true
+    },
+    {
+      "_id": "product-306",
+      "seller_id": "seller-3",
+      "name": "Memory Foam Pillow",
+      "category": "Home & Kitchen",
+      "price": 480,
+      "stock": 28,
+      "description": "Ergonomic pillow that supports the neck and helps reduce pain while sleeping.",
+      "tags": [
+        "pillow",
+        "sleep",
+        "memory foam"
+      ],
+      "attributes": {
+        "material": "memory foam"
+      },
+      "is_active": true
+    },
+    {
+      "_id": "product-307",
+      "seller_id": "seller-3",
+      "name": "LED Desk Lamp",
+      "category": "Home & Kitchen",
+      "price": 420,
+      "stock": 24,
+      "description": "Adjustable desk lamp with three color temperatures and a USB charging port for studying late.",
+      "tags": [
+        "lamp",
+        "desk",
+        "study"
+      ],
+      "attributes": {
+        "color_modes": 3
+      },
+      "is_active": true
+    },
+    {
+      "_id": "product-308",
+      "seller_id": "seller-3",
+      "name": "Electric Kettle 1.7 Liters",
+      "category": "Home & Kitchen",
+      "price": 560,
+      "stock": 26,
+      "description": "Boils water in minutes and switches off automatically, handy for tea and instant meals.",
+      "tags": [
+        "kettle",
+        "tea",
+        "kitchen"
+      ],
+      "attributes": {
+        "capacity_l": 1.7
+      },
+      "is_active": true
+    },
+    {
+      "_id": "product-309",
+      "seller_id": "seller-3",
+      "name": "Personal Blender 600 W",
+      "category": "Home & Kitchen",
+      "price": 890,
+      "stock": 19,
+      "description": "Powerful blender for smoothies and protein shakes, with two portable cups.",
+      "tags": [
+        "blender",
+        "smoothie",
+        "kitchen"
+      ],
+      "attributes": {
+        "power_w": 600
+      },
+      "is_active": true
+    },
+    {
+      "_id": "product-310",
+      "seller_id": "seller-3",
+      "name": "Cotton Bedsheet Set Queen",
+      "category": "Home & Kitchen",
+      "price": 950,
+      "stock": 17,
+      "description": "Soft 100% cotton queen-size sheet set with fitted sheet and two pillowcases.",
+      "tags": [
+        "bedsheets",
+        "cotton",
+        "bedroom"
+      ],
+      "attributes": {
+        "size": "queen"
+      },
+      "is_active": true
+    },
+    {
+      "_id": "product-311",
+      "seller_id": "seller-3",
+      "name": "Stainless Steel Thermos Flask 1 L",
+      "category": "Home & Kitchen",
+      "price": 430,
+      "stock": 32,
+      "description": "Vacuum insulated flask that keeps coffee hot for 12 hours and drinks cold for 24 hours.",
+      "tags": [
+        "thermos",
+        "insulated",
+        "coffee"
+      ],
+      "attributes": {
+        "capacity_ml": 1000
+      },
+      "is_active": true
+    },
+    {
+      "_id": "product-312",
+      "seller_id": "seller-3",
+      "name": "Ceramic Dinner Set 16 Pieces",
+      "category": "Home & Kitchen",
+      "price": 1300,
+      "stock": 10,
+      "description": "Sixteen-piece plate and bowl set for four people, dishwasher and microwave safe.",
+      "tags": [
+        "dishes",
+        "ceramic",
+        "dining"
+      ],
+      "attributes": {
+        "pieces": 16
+      },
+      "is_active": true
+    },
+    {
+      "_id": "product-901",
+      "seller_id": "seller-2",
+      "name": "Retired Running Shoes",
+      "category": "Footwear",
+      "price": 900,
+      "stock": 0,
+      "description": "Discontinued road running shoes, no longer sold.",
+      "tags": [
+        "shoes",
+        "running",
+        "discontinued"
+      ],
+      "attributes": {},
+      "is_active": false
+    }
+  ]
+}
