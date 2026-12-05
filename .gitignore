@@ -5,3 +5,4 @@ __pycache__/
 .env
 .vscode/
 chroma/results/
+chroma_data/
